@@ -15,7 +15,7 @@ static class Look {
 
 // the big window: glass behind, no title bar (the page draws the bar and the buttons)
 class MainWin : Form {
-  readonly Shell sh; public bool Away; // Away = the chat is inside a bubble now
+  readonly Shell sh; public First First; public bool Away; // Away = the chat is inside a bubble now
   public MainWin(Shell s) {
     sh = s; Text = Program.Name; ControlBox = false; BackColor = Color.Black; AutoScaleMode = AutoScaleMode.None;
     SetStyle(ControlStyles.ResizeRedraw | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint, true);
@@ -42,6 +42,7 @@ class MainWin : Form {
   }
   protected override void OnPaintBackground(PaintEventArgs e) { }
   protected override void OnPaint(PaintEventArgs e) {
+    if (!Away && First != null) { First.Draw(e.Graphics, e.ClipRectangle); return; }
     if (!Away) { e.Graphics.Clear(sh.Glass ? Color.Black : sh.Solid()); return; }
     e.Graphics.Clear(sh.Glass ? Color.Black : sh.Solid()); e.Graphics.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
     using (Font f = Look.Text(20 * Dpi, FontStyle.Bold)) using (Font g = Look.Text(15 * Dpi, FontStyle.Regular)) using (Brush b = new SolidBrush(Look.Cream)) using (Brush c = new SolidBrush(Look.Wire))

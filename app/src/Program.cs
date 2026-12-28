@@ -11,11 +11,11 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle(Program.Name)]
 [assembly: AssemblyProduct(Program.Name)]
-[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.0.2.0")]
 [assembly: TargetFramework(".NETFramework,Version=v4.7.2")]
 
 static class Program {
-  public const string Name = "Fisherman", Version = "1.0.1"; // the name everywhere: windows, tray, folders, the start-up entry
+  public const string Name = "Fisherman", Version = "1.0.2"; // the name everywhere: windows, tray, folders, the start-up entry
   public static string Home, Data; public static bool Mock, Arabic; public static string T(string ar, string en) { return Arabic ? ar : en; } public static string[] Again; // opened once more while it was still closing
   public static void Log(string s) {
     try { string f = Path.Combine(Data, "log.txt"); if (File.Exists(f) && new FileInfo(f).Length > 500000) File.Delete(f); File.AppendAllText(f, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss ") + s + "\r\n"); } catch { }

@@ -43,7 +43,7 @@ function fishSay(el, text, ar) { // the words come up one after the other, like 
 }
 function fishTalk(r, ar) { // short facts, each one goes away before the next
   const el = r.querySelector('.say'), order = FISH_TIPS.map((_, i) => i).sort(() => Math.random() - .5); let n = 0, t = 0;
-  const next = () => { if (!el.isConnected || loadBusy || loadSlow) return; fishSay(el, FISH_TIPS[order[n++ % order.length]][ar ? 0 : 1], ar); t = setTimeout(() => { if (loadBusy || loadSlow) return; el.classList.add('off'); setTimeout(next, 460); }, 3900); };
+  const next = () => { if (!el.isConnected || loadBusy) return; fishSay(el, FISH_TIPS[order[n++ % order.length]][ar ? 0 : 1], ar); t = setTimeout(() => { if (loadBusy) return; el.classList.add('off'); setTimeout(next, 460); }, 3900); };
   setTimeout(next, 700); return () => clearTimeout(t);
 }
 // WhatsApp is ready: he notices, pulls, and a golden fish jumps out. The answer: where on the screen the colours open from

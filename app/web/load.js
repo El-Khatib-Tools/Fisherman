@@ -1,7 +1,7 @@
 // While WhatsApp starts: our own screen from the first picture on, with the fisherman waiting. When the page stands still he pulls out a golden fish, and a wave of colours opens from it.
 // Everything is in its own shadow root and in the top layer, so WhatsApp's own styles, windows and list can not show through or change it.
 const LOAD_DOTS = ['#D97757', '#F2A65A', '#F6D365', '#7FC8A9', '#6d92e6', '#B08BE0', '#EE8FB0', '#ffffff'];
-const loadT = window.__gxLoad = { at: Math.round(performance.now()) }; let loadHost = null, loadBusy = false, loadSlow = false, loadSkip = false, loadHush = null;
+const loadT = window.__gxLoad = { at: Math.round(performance.now()) }; let loadHost = null, loadBusy = false, loadHush = null;
 const LOAD_CSS = `
 :host { all: initial; position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: transparent; direction: ltr; }
 :host::backdrop { display: none; } * { box-sizing: border-box; }
@@ -14,6 +14,7 @@ function loadShow() {
   const host = loadHost = document.createElement('div'); host.id = 'gx-load'; host.setAttribute('popover', 'manual'); for (const k of ['a', 'b', 'f']) host.style.setProperty('--' + k, c[k]); host.style.setProperty('--k', fishK() + 'px');
   const r = host.attachShadow({ mode: 'open' }), sh = new CSSStyleSheet(); sh.replaceSync(LOAD_CSS + FISH_CSS + FISH_FLOAT); r.adoptedStyleSheets = [sh];
   const cover = E('cover'); cover.append(E('bg'), ...fishScene(E, c.ar), E('bar')); r.append(cover); document.documentElement.append(host); try { host.showPopover(); } catch { host.style.zIndex = '2147483647'; } loadHush = fishTalk(r, c.ar); loadT.shown = Math.round(performance.now());
+  const up = () => { if (!loadT.up) { loadT.up = Math.round(performance.now()); ipcRenderer.invoke('x:load-up', c.a, c.b, c.f || '#eef7f6'); } }; requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(up, 60))); setTimeout(up, 700); // drawn: the program lets the page in over its own picture
 }
 listen(window, 'resize', () => { if (loadHost && !loadBusy) loadHost.style.setProperty('--k', fishK() + 'px'); });
 function loadGone() { if (loadHush) loadHush(); loadHush = null; if (loadHost) loadHost.remove(); loadHost = null; loadBusy = false; loadT.done = Math.round(performance.now()); }
@@ -38,10 +39,13 @@ async function loadWipe() {
 // ready: our sections are drawn and nothing has moved in them for a moment. Without a login the code to scan must show, and it never keeps him waiting for ever
 function loadLook(t0) {
   const mine = loadHost;
-  let sig = '', since = 0; const t = setInterval(() => {
+  let sig = '', since = 0, asks = 0; const t = setInterval(() => {
     if (!loadHost || loadHost !== mine) return clearInterval(t); const now = performance.now(), up = !!document.getElementById('gx-root'), n = cells().length, k = [n, $$('.gx-g').length, $$('.gx-g .gx-face, .gx-g .gx-p').length, document.documentElement.classList.contains('gx-light')].join(); if (k !== sig) { sig = k; since = now; }
-    const code = up && !$('#pane-side') && $$('canvas').some(x => x.offsetWidth > 120), full = up && n > 0 && (!groupsOn() || $('.gx-g')); if (!(up && locked) && !((full || code) && now - since > 550 && now - t0 > 1300) && now - t0 < 90000 && !loadSkip) { if (now - t0 > 12000 && !loadSlow) { loadSlow = true; if (loadHush) loadHush(); fishSay(loadHost.shadowRoot.querySelector('.say'), LANG === 'en' ? 'WhatsApp is still connecting. Press to see it' : 'واتساب لسه بيوصّل، ثواني كمان. دوس لو عايز تشوفه', LANG !== 'en'); listen(loadHost, 'click', () => { loadSkip = true; }); } return; }
-    clearInterval(t); try { const st = document.documentElement.style, a = st.getPropertyValue('--gx-accent').trim(), b = st.getPropertyValue('--gx-tint-rgb').trim(); if (a && b) localStorage.setItem('gx-load', JSON.stringify({ a, b: `rgb(${b})`, f: document.documentElement.classList.contains('gx-light') ? '#173540' : '#eef7f6', ar: LANG !== 'en' })); } catch {} loadT.why = locked ? 'lock' : full ? 'list' : code ? 'code' : 'time'; loadWipe();
+    const side = $('#pane-side'), app = $('#app'), code = up && !side && $$('canvas').some(x => x.offsetWidth > 120), full = up && n > 0 && (!groupsOn() || $('.gx-g')), still = now - since;
+    // nothing to press here: he always opens by himself, on the chats, on the code to scan, or on whatever else WhatsApp has stopped at (an empty account, a question, an error)
+    const stop = up && !code && !full && still > 4000 && now - t0 > 6000 && !$$('progress, [role="progressbar"]').some(x => x.offsetWidth) && (side || (app && $$('button, [role="button"]', app).some(x => x.offsetWidth))); if (!stop) asks = 0; else asks = asks || now; const other = stop && now - asks > 3000; // the code comes a moment after its page
+    if (!(up && locked) && !((full || code) && still > 550 && now - t0 > 1300) && !other && now - t0 < 90000) return;
+    clearInterval(t); try { const st = document.documentElement.style, a = st.getPropertyValue('--gx-accent').trim(), b = st.getPropertyValue('--gx-tint-rgb').trim(); if (a && b) localStorage.setItem('gx-load', JSON.stringify({ a, b: `rgb(${b})`, f: document.documentElement.classList.contains('gx-light') ? '#173540' : '#eef7f6', ar: LANG !== 'en' })); } catch {} loadT.why = locked ? 'lock' : full ? 'list' : code ? 'code' : other ? 'screen' : 'time'; ipcRenderer.invoke('x:load-end', loadT.why, Math.round(performance.now())); loadWipe();
   }, 100);
 }
 const loadBegin = () => { loadShow(); loadLook(performance.now()); };

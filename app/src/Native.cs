@@ -23,6 +23,13 @@ static class Native {
   [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr h, IntPtr rgn, bool redraw);
   [DllImport("gdi32.dll")] public static extern IntPtr CreateRoundRectRgn(int l, int t, int r, int b, int w, int h);
   [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr h);
+  [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr h, uint f);
+  [DllImport("shcore.dll")] static extern int GetDpiForMonitor(IntPtr m, int t, out uint x, out uint y);
+  // the scale of the screen the window is on: the page takes its size from the screen too
+  public static float ScreenScale(IntPtr h) { uint x, y; return GetDpiForMonitor(MonitorFromWindow(h, 2), 0, out x, out y) == 0 && x > 0 ? x / 96f : GetDpiForWindow(h) / 96f; }
+  [DllImport("user32.dll")] static extern IntPtr GetDCEx(IntPtr h, IntPtr rgn, uint flags);
+  // paints the window's own surface also where the page lies over it
+  public static void Wipe(IntPtr h, System.Drawing.Size s, System.Drawing.Color c) { IntPtr dc = GetDCEx(h, IntPtr.Zero, 2); if (dc == IntPtr.Zero) return; using (System.Drawing.Graphics g = System.Drawing.Graphics.FromHdc(dc)) g.Clear(c); ReleaseDC(h, dc); }
   [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr h, IntPtr dc);
   [DllImport("gdi32.dll")] static extern IntPtr CreateCompatibleDC(IntPtr dc);
   [DllImport("gdi32.dll")] static extern bool DeleteDC(IntPtr dc);

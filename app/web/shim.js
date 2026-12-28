@@ -9,7 +9,9 @@ const guard = f => {
   guards.set(f, g); return g;
 };
 const listen = (t, type, f, o) => t.addEventListener(type, guard(f), o), unlisten = (t, type, f, o) => t.removeEventListener(type, guard(f), o);
-const setTimeout = (f, ...a) => window.setTimeout(guard(f), ...a), setInterval = (f, ...a) => window.setInterval(guard(f), ...a), requestAnimationFrame = f => window.requestAnimationFrame(guard(f));
+// WhatsApp puts its own timers in place of the browser's after we have begun, and those can not stop one of ours: so we keep the browser's own, all four together
+const T0 = { st: window.setTimeout.bind(window), si: window.setInterval.bind(window), ct: window.clearTimeout.bind(window), ci: window.clearInterval.bind(window) }, clearTimeout = T0.ct, clearInterval = T0.ci;
+const setTimeout = (f, ...a) => T0.st(guard(f), ...a), setInterval = (f, ...a) => T0.si(guard(f), ...a), requestAnimationFrame = f => window.requestAnimationFrame(guard(f));
 const MutationObserver = class extends window.MutationObserver { constructor(f) { super(guard(f)); } }, ResizeObserver = class extends window.ResizeObserver { constructor(f) { super(guard(f)); } };
 
 const host = window.chrome.webview;

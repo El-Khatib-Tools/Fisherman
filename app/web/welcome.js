@@ -26,7 +26,7 @@ function welClose() { ui.wel.classList.remove('on'); const a = $('.gx-welart', u
 function welGo(d) { const n = Math.max(0, Math.min(WEL.length - 1, welAt + d)); if (n === welAt) return; welAt = n; welDraw(d); }
 async function welEnd() {
   await set({ welcomed: true }); S.welcomed = true; if (welAgain) return welClose(); welSave();
-  if (LANG !== welFrom) return location.reload(); loadSlow = loadSkip = false; loadBegin(); setTimeout(() => { ui.wel.classList.remove('on'); const a = $('.gx-welart', ui.wel); if (a) a.remove(); }, 60);
+  if (LANG !== welFrom) return location.reload(); loadBegin(); setTimeout(() => { ui.wel.classList.remove('on'); const a = $('.gx-welart', ui.wel); if (a) a.remove(); }, 60);
 }
 function welSave() { try { const p = PRESETS[S.theme] || PRESETS.fisher; localStorage.setItem('gx-load', JSON.stringify({ a: isDark ? p.accent : p.lightAccent, b: isDark ? p.dark : p.light, f: isDark ? '#eef7f6' : '#173540', ar: LANG === 'ar' })); } catch {} }
 const welTitle = (t, s) => { let i = 0; const w = t.split(/( )/).filter(Boolean).map(x => x === ' ' ? ' ' : h('span', { style: { animationDelay: i++ * .07 + 's' } }, h('bdi', null, x))); return [h('h1', null, w), s ? h('p', { class: 'gx-welsub' }, s) : null]; };

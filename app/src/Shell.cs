@@ -77,7 +77,7 @@ class Shell {
     if (!Screen.AllScreens.Any(s => s.WorkingArea.IntersectsWith(Rectangle.Inflate(r, -80, -80)))) r.Location = wa.Location;
     r.Width = Math.Min(r.Width, wa.Width); r.Height = Math.Min(r.Height, wa.Height); Main.Bounds = r;
     pop = new PopWin(this); bubbles = new Bubbles(this) { K = k };
-    Glassy();
+    Glassy(); Main.First = First.Make(Main, () => Native.ScreenScale(Main.Handle) * (float)Math.Max(0.5, Num("zoom")), LoadColors()); parked = true; // the page comes in when its own fisherman is drawn
     startHidden = args.Contains("--hidden") || Bool("startMinimized");
     if (Program.Mock && args.Contains("--away")) { Main.StartPosition = FormStartPosition.Manual; Main.ShowInTaskbar = false; Main.Location = new Point(-6000, 100); } // tests stay off his screen
     if (!startHidden) { if (Bool("maximized")) Main.WindowState = FormWindowState.Maximized; Main.Show(); }
@@ -120,6 +120,7 @@ class Shell {
       web.NewWindowRequested += (a, e) => { e.Handled = true; Browser(e.Uri); };
       web.NavigationStarting += (a, e) => { ready = false; if (!leaving && !e.Uri.StartsWith(Url + "/") && e.Uri != Url) { e.Cancel = true; Browser(e.Uri); } };
       web.PermissionRequested += (a, e) => { bool ok = e.Uri.StartsWith(Url + "/") && (e.PermissionKind == CoreWebView2PermissionKind.Notifications || e.PermissionKind == CoreWebView2PermissionKind.Microphone || e.PermissionKind == CoreWebView2PermissionKind.Camera || e.PermissionKind == CoreWebView2PermissionKind.ClipboardRead || ((matJob != null || DateTime.Now < libUntil) && e.PermissionKind == CoreWebView2PermissionKind.MultipleAutomaticDownloads)); e.State = ok ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Deny; };
+      web.NavigationCompleted += (a, e) => { if (Main.First == null) return; if (e.IsSuccess) unpark.Start(); else Unpark(); }; // no internet, or a fault in the page: he never stays for ever
       web.DownloadStarting += OnDownload;
       web.ProcessFailed += (a, e) => { Program.Log("page stopped: " + e.ProcessFailedKind); if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) web.Reload(); };
       await web.AddScriptToExecuteOnDocumentCreatedAsync(PageCode());
@@ -128,7 +129,7 @@ class Shell {
       Program.Log("no WebView2 on this PC");
       if (MessageBox.Show(T("البرنامج محتاج جزء مجاني من مايكروسوفت بيعرض الصفحات، ومش موجود على جهازك.\n\nأفتحلك صفحة تنزيله؟", "This program needs a free part from Microsoft that shows web pages, and this PC does not have it.\n\nOpen its download page?"), Program.Name, MessageBoxButtons.YesNo) == DialogResult.Yes) Browser("https://developer.microsoft.com/microsoft-edge/webview2/#download");
       Quit();
-    } catch (Exception e) { Program.Log("start failed " + e); MessageBox.Show(T("البرنامج ماعرفش يفتح صفحة واتساب.", "The WhatsApp page could not be opened.") + "\n\n" + e.Message, Program.Name); }
+    } catch (Exception e) { FirstEnd(); Main.Invalidate(); Program.Log("start failed " + e); MessageBox.Show(T("البرنامج ماعرفش يفتح صفحة واتساب.", "The WhatsApp page could not be opened.") + "\n\n" + e.Message, Program.Name); }
   }
   static void Browser(string u) { if (Regex.IsMatch(u ?? "", "^https?://", RegexOptions.IgnoreCase)) try { Process.Start(u); } catch { } }
 
@@ -168,7 +169,10 @@ class Shell {
   // ------------------------------------------------------------------ the chat inside a bubble
   // the page changes window: it waits beside the window, already in its new size, until it says it has put on the right look
   bool parked; readonly Timer unpark = new Timer { Interval = 2000 };
-  void Unpark() { unpark.Stop(); if (!parked) return; parked = false; Fit(); }
+  void Unpark() { unpark.Stop(); if (!parked) return; parked = false; Fit(); FirstEnd(); }
+  // the page now covers the window: our own picture is wiped from under it, because the page has glass parts
+  void FirstEnd() { if (Main.First == null) return; Program.Log("first picture: ours until " + (int)(DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds + " ms, then the page"); Main.First.Dispose(); Main.First = null; Native.Wipe(Main.Handle, Main.ClientSize, Glass ? Color.Black : Solid()); }
+  string[] LoadColors() { string[] c = Str("loadColors").Split('|'); return c.Length == 3 && c[1] != "" ? c : new[] { "#1f8fa0", "#0e222c", "#eef7f6" }; }
   void MovePage(Form to, bool away) { parked = true; unpark.Stop(); unpark.Start(); Main.Away = away; if (ctl != null) { ctl.ParentWindow = to.Handle; ctl.NotifyParentWindowPositionChanged(); } Main.Invalidate(); Fit(); }
   public void PopOpen(Bubble b) {
     if (ctl == null || !ready) { ShowMain(); return; }
@@ -285,6 +289,8 @@ class Shell {
       case "x:read": { Bubble b = bubbles.Find(S(a, 0)); if (b != null && !b.Open) { if (Program.Mock) Program.Log("circle left: read inside"); bubbles.Drop(b); } else bubbles.Read(S(a, 0)); return null; }
       case "x:seen": { Bubble b = bubbles.Find(S(a, 0)); if (b == null) return true; if (b.Open || (!Program.Mock && (Main.Away || Native.GetForegroundWindow() != Main.Handle))) return false; if (Program.Mock) Program.Log("circle left: seen inside"); bubbles.Drop(b); return true; }
       case "x:pop-ready": Unpark(); return null;
+      case "x:load-up": Set("loadColors", S(a, 0) + "|" + S(a, 1) + "|" + S(a, 2)); if (Main.First != null) Unpark(); return null;
+      case "x:load-end": Program.Log("opened after " + S(a, 1) + " ms: " + S(a, 0)); return null;
       case "x:pop-close": PopClose(); return null;
       case "x:pop-big": PopBig(); return null;
     }
