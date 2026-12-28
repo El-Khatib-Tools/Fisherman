@@ -18,6 +18,7 @@ You can check all of this yourself in the code.
 - **It does not hide.** It does not change the browser's identity or pretend to be something else.
 - **No automatic messages.** No bot, no bulk sending, no timed messages. Everything that is sent starts with something you did: a press, a paste or a drop.
 - **No server of ours.** Our code contacts WhatsApp only: its page, and its picture server for profile pictures.
+- **No MCP and no AI.** There is no MCP server, no API and no open network port. No AI tool or outside service is connected to it, so none can read your chats or send messages through it.
 - **Nothing is loaded from outside.** Everything we add to the page comes from the program's own folder, which you can open and read (unless you add an extra of your own).
 - **The look is only on your screen.** Colours, fonts and shapes are drawn on your PC. The people you talk to do not see them, and your messages reach them as normal WhatsApp messages.
 - **Reactions use WhatsApp's own buttons**, and *Sign out* opens WhatsApp's own question. You press the last button.
