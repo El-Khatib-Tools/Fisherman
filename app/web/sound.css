@@ -1,0 +1,12 @@
+
+/* the bell on top and its box */
+#gx-belbox { display: none; } #gx-belbox.on { position: absolute; z-index: 6; display: flex; flex-direction: column; gap: 14px; width: 330px; max-width: calc(100vw - 16px); padding: 16px; box-sizing: border-box; background: var(--t-solid); color: var(--t-fg); transform-origin: top; pointer-events: auto; }
+.gx-belrow { display: flex; align-items: center; gap: 12px; } .gx-belrow > b:first-child { flex: 1; font-size: 17px; font-weight: 700; } #gx-belbox small { color: var(--t-fg2); font-size: 14px; }
+.gx-belrow .gx-sw { direction: ltr; } .gx-belvol { flex: 1; display: flex; direction: ltr; } #gx-root .gx-belvol .gx-range { width: 100%; } .gx-belnum { min-width: 44px; direction: ltr; text-align: left; font-size: 14px; font-weight: 700; }
+.gx-belin { display: flex; flex-direction: column; gap: 12px; transition: opacity .2s; } .gx-belin.off { opacity: .45; }
+.gx-tones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+#gx-root .gx-tones button { display: flex; align-items: center; gap: 9px; height: 38px; min-width: 0; padding: 0 12px; border: 1px solid var(--t-line); border-radius: 12px; background: none; color: inherit; font-size: 15px; cursor: pointer; transition: border-color .15s, background .15s; }
+#gx-root .gx-tones button:hover { border-color: var(--gx-accent); } #gx-root .gx-tones button[aria-pressed="true"] { background: var(--gx-accent); border-color: transparent; color: var(--gx-on-accent); }
+.gx-tones svg { width: 15px; height: 15px; flex: none; } .gx-tones span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gx-belin > .gx-act { justify-content: center; } .gx-bellife { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--t-line); } .gx-bellife .gx-seg { display: flex; } .gx-bellife .gx-seg button { flex: 1; }
+html.gx-mini .gx-belbtn, html.gx-pop .gx-belbtn { display: none !important; }

@@ -1,0 +1,51 @@
+/* ---- the chat on one line: the other person on one side of it, he on the other, the time across the line ---- */
+/* the background and the message colours stay the theme's own; only the line, the dots and the times are added */
+html.gx-linec { --gx-lbg: var(--gx-tint-rgb); --gx-lline: color-mix(in srgb, var(--gx-accent) 38%, rgb(var(--gx-tint-rgb))); --gx-lyou: color-mix(in srgb, #ffffff 62%, rgb(var(--gx-tint-rgb))); --gx-lme: var(--gx-accent); }
+html.gx-linec.gx-light { --gx-lyou: color-mix(in srgb, #000000 45%, rgb(var(--gx-tint-rgb))); }
+/* a message colour he picks himself: the writing on it turns dark or light so it can be read */
+html.gx-ink-me #main [data-gx="me"], html.gx-ink-you #main [data-gx="you"] {
+  --WDS-content-default: #1b1712; --WDS-content-deemphasized: #45403a; --WDS-content-disabled: #57514a; --WDS-content-action-default: #1b1712; --WDS-content-action-emphasized: #6b2700; --WDS-content-external-link: #6b2700; --WDS-content-read: #0a4482;
+  --WDS-systems-bubble-content-deemphasized: #45403a; --WDS-systems-bubble-surface-overlay: rgba(0, 0, 0, .12);
+  --WDS-persistent-always-branded: #6b2700; --WDS-accent: #6b2700; color: #1b1712;
+  --audio-progress-played-outgoing: #0a4482; --audio-progress-played-incoming: #0a4482; --ptt-gray: #5f5850;
+}
+html.gx-ink-me #main [data-gx="me"] [data-testid="ptt-playback-speed-btn"], html.gx-ink-you #main [data-gx="you"] [data-testid="ptt-playback-speed-btn"] { --WDS-persistent-always-white: #1b1712; }
+html.gx-pale-me #main [data-gx="me"], html.gx-pale-you #main [data-gx="you"] {
+  --WDS-content-default: #ffffff; --WDS-content-deemphasized: #dcdcdc; --WDS-content-disabled: #c4c4c4; --WDS-content-action-default: #ffffff; --WDS-content-action-emphasized: #ffd9c2; --WDS-content-external-link: #ffd9c2; --WDS-content-read: #a5dcff;
+  --WDS-systems-bubble-content-deemphasized: #dcdcdc; --WDS-systems-bubble-surface-overlay: rgba(255, 255, 255, .14); --WDS-accent: #ffd9c2; color: #ffffff;
+}
+/* the font he picks for reading: his messages (and the box he writes in), and theirs */
+html.gx-cf-me #main [data-gx="me"] :is(.selectable-text, [data-testid="selectable-text"]), html.gx-cf-me #main footer [contenteditable][contenteditable] { font-family: var(--gx-cf-me) !important; font-size: calc(var(--gx-msg-size) * var(--gx-ck-me)) !important; line-height: 1.45 !important; }
+html.gx-cf-you #main [data-gx="you"] :is(.selectable-text, [data-testid="selectable-text"]) { font-family: var(--gx-cf-you) !important; font-size: calc(var(--gx-msg-size) * var(--gx-ck-you)) !important; line-height: 1.45 !important; }
+
+/* the line itself, one for the whole chat */
+html.gx-line #main [data-testid="conversation-panel-messages"] > div { background: linear-gradient(var(--gx-lline), var(--gx-lline)) 50% 0 / 2px 100% no-repeat; }
+html.gx-line #main [data-gxw="you"] { padding-inline: 62px calc(50% + 34px) !important; }
+html.gx-line #main [data-gxw="me"] { padding-inline: calc(50% + 34px) 40px !important; }
+html.gx-line #main [data-gx] { position: relative; max-width: min(100%, 640px) !important; }
+html.gx-line #main [data-gx="you"], html.gx-line #main [data-gxw="you"] > [data-testid="addon-bubble-container"] { align-self: flex-end !important; }
+html.gx-line #main [data-gx="me"], html.gx-line #main [data-gxw="me"] > [data-testid="addon-bubble-container"] { align-self: flex-start !important; }
+/* a dot on the line for every message */
+html.gx-line #main [data-gx]::after { content: ""; position: absolute; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 4px rgb(var(--gx-lbg)); }
+html.gx-line #main [data-gx="you"]::after { inset-inline-start: calc(100% + 28px); background: var(--gx-lyou); }
+html.gx-line #main [data-gx="me"]::after { inset-inline-end: calc(100% + 28px); background: var(--gx-lme); }
+/* its time on the other side of the line */
+html.gx-line #main [data-gxt]::before { content: attr(data-gxt); position: absolute; top: 50%; transform: translateY(-50%); direction: ltr; white-space: nowrap; font-size: 12.5px; line-height: 1; color: rgba(255, 255, 255, .72); pointer-events: none; }
+html.gx-line.gx-light #main [data-gxt]::before { color: rgba(0, 0, 0, .66); }
+html.gx-line #main [data-gx="you"][data-gxt]::before { inset-inline-start: calc(100% + 56px); }
+html.gx-line #main [data-gx="me"][data-gxt]::before { inset-inline-end: calc(100% + 56px); }
+html.gx-line #main [data-gxt] [data-gxtime] { display: none !important; }
+/* WhatsApp's forward and reaction buttons, and the folder button, go to the outer side */
+html.gx-line #main [data-gx="you"] > div + div { inset-inline: auto 100% !important; justify-content: flex-end !important; }
+html.gx-line #main [data-gx="me"] > div + div { inset-inline: 100% auto !important; justify-content: flex-start !important; }
+
+/* settings: message colours and chat fonts */
+.gx-colrow { padding: 11px 13px; border-radius: 12px; background: var(--t-glass2); margin-bottom: 8px; }
+.gx-colrow > b { display: block; font-size: 13px; font-weight: 600; margin-bottom: 9px; }
+.gx-sws { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.gx-swc, .gx-sws .gx-color { width: 25px; height: 25px; border-radius: 9px; border: 2px solid transparent; padding: 0; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(127, 127, 127, .35); }
+.gx-swc.on { border-color: var(--t-fg); }
+.gx-swc.auto { width: auto; padding: 0 10px; color: var(--t-fg); background: var(--t-glass2); font-size: 12px; }
+.gx-chatfonts .gx-fontcard { text-align: start; }
+.gx-chatfonts .gx-fontcard b { font-size: 19px; font-weight: 400; line-height: 1.5; min-height: 32px; white-space: nowrap; overflow: hidden; }
+.gx-cfwho { display: flex; margin: 2px 0 8px; }

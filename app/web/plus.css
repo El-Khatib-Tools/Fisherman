@@ -1,0 +1,63 @@
+/* ---- the typing bar: short, in the middle, as wide as what is written in it, and it grows upwards ---- */
+html.gx-glass #main footer { background: transparent !important; border-top: 0 !important; }
+#main footer div:has(> div > [data-testid="conversation-compose-box-input"]) { flex: 0 1 auto !important; box-sizing: border-box; width: fit-content !important; min-width: min(440px, calc(100% - 24px)) !important; max-width: min(1000px, calc(100% - 24px)) !important; margin-left: auto !important; margin-right: auto !important; align-items: flex-end !important; border-radius: 26px !important; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+#main footer div:has(> [data-testid="conversation-compose-box-input"]) { margin-top: 6px !important; margin-bottom: 6px !important; min-width: 0 !important; }
+#main footer [data-testid="conversation-compose-box-input"] { max-height: 58vh !important; min-width: 0 !important; overflow-wrap: anywhere; }
+html.gx-pop #main footer div:has(> div > [data-testid="conversation-compose-box-input"]), html.gx-mini #main footer div:has(> div > [data-testid="conversation-compose-box-input"]) { min-width: calc(100% - 24px) !important; }
+/* the row for bold, lists... stands above the bar, not over the words */
+[data-gxfmt] { transform: translate(var(--fx), var(--fy)) !important; transition: none !important; }
+/* the message being answered sits on the bar, as wide as the bar */
+#main footer [data-testid="popup_panel"] { box-sizing: border-box; width: max(440px, var(--gx-barw, 100%)) !important; max-width: 100% !important; margin-left: auto !important; margin-right: auto !important; }
+/* the plus, drawn over WhatsApp's paper clip; it turns into a cross while its row is open */
+#main footer button:is([aria-label="Attach"], [aria-label="إرفاق"]) { position: relative; }
+#main footer button:is([aria-label="Attach"], [aria-label="إرفاق"]) svg { opacity: 0 !important; }
+#main footer button:is([aria-label="Attach"], [aria-label="إرفاق"])::after { content: ""; position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; pointer-events: none; background: linear-gradient(currentColor, currentColor) 50% 50% / 2.2px 18px no-repeat, linear-gradient(currentColor, currentColor) 50% 50% / 18px 2.2px no-repeat; transition: rotate .42s cubic-bezier(.3, 1.7, .5, 1); }
+html.gx-plus-on #main footer button:is([aria-label="Attach"], [aria-label="إرفاق"])::after { rotate: -225deg; }
+html.gx-plusrun [role="menu"], html.gx-plusrun [role="menu"] * { opacity: 0 !important; transition: none !important; animation: none !important; }
+#gx-plus { display: none; flex-direction: row-reverse; position: absolute; height: 54px; align-items: center; padding: 0 6px; border-radius: 27px; background: var(--t-solid); border: 1px solid var(--t-line); box-shadow: 0 10px 34px rgba(0,0,0,.35); pointer-events: auto; z-index: 3; }
+#gx-plus.on { display: flex; }
+#gx-root #gx-plus button { flex: none; width: var(--c, 44px); height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; cursor: pointer; transition: background .15s, color .15s; }
+#gx-root #gx-plus button:is(:hover, :focus-visible) { background: var(--gx-accent); color: var(--gx-on-accent); outline: none; } #gx-root #gx-plus svg.gx-i { width: 22px; height: 22px; transition: transform .24s cubic-bezier(.3, 1.7, .5, 1); } #gx-root #gx-plus button:hover svg.gx-i { transform: scale(1.14); }
+/* ---- the small emoji panel ---- */
+#gx-em { display: none; position: absolute; width: 340px; max-width: calc(100vw - 16px); max-height: min(440px, calc(100vh - 130px)); overflow: hidden auto; scrollbar-width: thin; scrollbar-color: rgba(127,127,127,.4) transparent; padding: 12px; border-radius: 22px; background: var(--t-solid); border: 1px solid var(--t-line); box-shadow: 0 16px 50px rgba(0,0,0,.42); pointer-events: auto; z-index: 6; }
+#gx-em.on { display: block; } #gx-em h4 { margin: 2px 6px 7px; font-size: 13.5px; font-weight: 600; color: var(--t-fg2); text-align: right; } #gx-em .gx-emgrid + h4 { margin-top: 12px; }
+.gx-emgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; } .gx-emgrid.all { grid-template-columns: repeat(8, 1fr); }
+#gx-root .gx-em { position: relative; aspect-ratio: 1; padding: 0; border: 0; border-radius: 14px; background: none; font: 29px/1 "Segoe UI Emoji", sans-serif; display: grid; place-items: center; cursor: pointer; transition: background .14s, transform .2s cubic-bezier(.3, 1.7, .5, 1); } #gx-root .gx-emgrid.all .gx-em { font-size: 23px; border-radius: 11px; }
+#gx-root .gx-em:hover { background: rgba(var(--gx-accent-rgb), .22); transform: scale(1.12); } #gx-root .gx-em:active { transform: scale(.9); } #gx-root .gx-em.on { background: rgba(var(--gx-accent-rgb), .38); }
+#gx-root .gx-em.pin::after { content: "×"; position: absolute; top: 1px; right: 1px; width: 17px; height: 17px; border-radius: 50%; font: 700 13px/16px sans-serif; background: var(--gx-accent); color: var(--gx-on-accent); }
+#gx-root .gx-emadd { border: 1.5px dashed rgba(var(--gx-accent-rgb), .6); color: var(--gx-accent); }
+#gx-em footer { display: flex; position: sticky; bottom: -12px; z-index: 1; margin: 10px -12px -12px; padding: 8px 12px 12px; background: var(--t-solid); } #gx-em footer .gx-act { flex: 1; justify-content: center; }
+/* ---- the icon beside a message, above the reaction face; WhatsApp's own arrow over the message is gone ---- */
+#main [data-gx] div:has(> [data-testid="icon-down-context"]) { opacity: 0 !important; pointer-events: none !important; }
+#main [data-testid="reaction-entry-point"] { translate: 0 14px; }
+#main .gx-mb { position: absolute; top: 50%; width: 27px; height: 27px; margin: -28px 0 0; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; z-index: 3; opacity: 0; background: rgba(var(--gx-accent-rgb), .2); color: var(--gx-accent); transition: opacity .14s, background .15s, color .15s, scale .22s cubic-bezier(.3, 1.7, .5, 1); }
+#main .gx-mb.in { left: 100%; margin-left: 7px; } #main .gx-mb.out { right: 100%; margin-right: 7px; }
+html.gx-line #main .gx-mb.in { left: auto; right: 100%; margin: -28px 7px 0 0; } html.gx-line #main .gx-mb.out { right: auto; left: 100%; margin: -28px 0 0 7px; }
+#main [data-id]:hover .gx-mb { opacity: 1; } #main .gx-mb:hover { background: var(--gx-accent); color: var(--gx-on-accent); scale: 1.14; }
+#main .gx-mb svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; pointer-events: none; }
+/* a file or a voice message has three: they stand in one column, dots, folder, face, and the folder never moves */
+/* ---- choosing files to send, in our own window ---- */
+.gx-svfile.pick { cursor: pointer; border: 2px solid transparent; transition: background .15s, border-color .15s; } .gx-svfile.pick:hover { background: rgba(var(--gx-accent-rgb), .2); } .gx-svfile.pick.on { border-color: var(--gx-accent); background: rgba(var(--gx-accent-rgb), .26); } .gx-svfile.pick:focus-visible { outline: 2px solid var(--gx-accent); }
+.gx-svsel { flex: 1; min-width: 0; display: flex; gap: 6px; align-items: center; height: 46px; overflow: auto hidden; scrollbar-width: none; } .gx-svsel p { margin: 0 !important; }
+#gx-root .gx-svsel button { flex: none; display: flex; align-items: center; gap: 6px; max-width: 230px; height: 34px; padding: 0 10px; border: 0; border-radius: 11px; background: rgba(127,127,127,.17); font-size: 13.5px; } .gx-svsel button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #gx-save .gx-svsel svg { width: 13px; height: 13px; }
+.gx-svmain > footer.pick { align-items: center; } #gx-root .gx-svhow { flex: none; display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 18px; border: 0; border-radius: 14px; background: var(--gx-accent); color: var(--gx-on-accent); font-size: 15px; font-weight: 700; } #gx-root .gx-svhow[disabled] { opacity: .35; pointer-events: none; } #gx-root .gx-svhow:hover { filter: brightness(1.08); } #gx-save.narrow footer.pick .gx-svsel { flex: 1 0 100%; } #gx-save.narrow .gx-svhow { flex: 1; justify-content: center; }
+@media (prefers-reduced-motion: reduce) { #main footer button::after { transition: none !important; } }
+
+/* ---- the head of a chat: the picture in the middle, the name under it, the icons on both sides (the last two, search and dots, on the right) ---- */
+html:not(.gx-pop):not(.gx-mini) #main header[data-testid="conversation-header"] { container: gxhead / inline-size; position: relative; height: 80px !important; min-height: 80px; flex: none; padding: 0 !important; }
+@container gxhead (min-width: 520px) {
+  #main header > * { --gap: clamp(56px, calc(var(--gx-headw, 130px) / 2 + 8px), calc(50cqw - 150px)); }
+  #main header [data-testid="conversation-info-header"] { position: absolute !important; inset: 0 auto 0 50% !important; transform: translateX(-50%); width: max-content !important; max-width: min(360px, calc(100cqw - 320px)) !important; height: 100% !important; padding: 0 6px !important; margin: 0 !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 4px; }
+  #main header [data-testid="conversation-info-header"] > div:first-child { width: auto !important; padding: 0 !important; margin: 0 !important; flex: none !important; }
+  #main header [data-testid="conversation-info-header-content"] { flex: none !important; width: auto !important; max-width: 100%; min-width: 0; margin: 0 !important; padding: 0 !important; align-items: center !important; }
+  #main header [data-testid="conversation-info-header-content"] > div { max-width: 100%; justify-content: center; } #main header [data-testid="chat-subtitle"] { display: none !important; }
+  #main header [data-testid="conversation-info-header"] ~ div:not(.gx-libbtn) { position: static !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; pointer-events: none; }
+  #main header [data-testid="conversation-info-header"] ~ div > div { position: absolute !important; inset: 0 !important; width: auto !important; height: 100% !important; display: flex !important; align-items: center !important; justify-content: flex-end !important; gap: 8px; padding: 0 calc(50% + var(--gap)) 0 0 !important; margin: 0 !important; }
+  #main header [data-testid="conversation-info-header"] ~ div > div > * { flex: none; margin: 0 !important; }
+  #main header [data-testid="conversation-info-header"] ~ div > div > :has([data-testid="label-chat-header-button"]), #main header [data-testid="conversation-info-header"] ~ div > div > div:not(:has(button, [role="button"])) { display: none !important; }
+  #main header [data-testid="conversation-info-header"] ~ div > div > :nth-last-child(-n+2) { position: absolute !important; top: 20px; left: calc(50% + var(--gap)); }
+  #main header [data-testid="conversation-info-header"] ~ div > div > :last-child { left: calc(50% + var(--gap) + 48px); }
+  #main header > .gx-libbtn { top: 50% !important; left: calc(50% + var(--gap) + 96px) !important; width: 46px; height: 46px; padding: 0; justify-content: center; border-radius: 50%; } #main header > .gx-libbtn span { display: none; } #main header > .gx-libbtn svg { width: 24px; height: 24px; }
+  #main header [data-testid="conversation-info-header"] ~ div button { pointer-events: auto; border-radius: 20px !important; background: rgba(var(--gx-accent-rgb), .13) !important; transition: background .16s, color .16s, scale .16s; }
+  #main header [data-testid="conversation-info-header"] ~ div button:is(:hover, :focus-visible, [aria-expanded="true"]) { background: var(--gx-accent) !important; color: var(--gx-on-accent) !important; } #main header [data-testid="conversation-info-header"] ~ div button:is(:hover, :focus-visible, [aria-expanded="true"]) * { color: var(--gx-on-accent) !important; } #main header [data-testid="conversation-info-header"] ~ div button:active { scale: .93; }
+}

@@ -1,0 +1,14 @@
+
+/* our own presses in WhatsApp's menus are not seen */
+html.gx-matrun #wa-popovers-bucket { opacity: 0 !important; }
+
+/* ---- motion ---- */
+#gx-groups { contain: layout style; }
+.gx-g.gx-moving { flex: none !important; } .gx-g.gx-moving .gx-gbody { overflow: visible; }
+.gx-gghost { flex: 1; min-height: 0; overflow: hidden; padding: 2px 8px 12px; pointer-events: none; transform-origin: 50% 0; }
+.gx-pf { transition: transform .24s cubic-bezier(.3,1.7,.5,1); } .gx-p:hover .gx-pf { transform: scale(1.07); } .gx-p:active .gx-pf { transform: scale(.92); }
+.gx-g:not(.on) .gx-ghead > svg { transition: transform .24s cubic-bezier(.3,1.7,.5,1); } .gx-g:not(.on) .gx-ghead:hover > svg { transform: scale(1.14); } .gx-g:not(.on) .gx-ghead:active { transform: scale(.985); }
+#gx-root .gx-btn, #gx-root .gx-act { transition: background .12s, color .12s, transform .2s cubic-bezier(.3,1.7,.5,1); } #gx-root .gx-btn:active, #gx-root .gx-act:active, #gx-root .gx-gpr:active, #gx-root .gx-person:active { transform: scale(.95); }
+#main { transition: opacity .14s; }
+#gx-exp { transition: opacity .18s, transform .34s cubic-bezier(.22,1.15,.36,1), visibility 0s linear .34s; }
+html.gx-still #gx-root *, html.gx-still #main { transition: none !important; animation: none !important; }

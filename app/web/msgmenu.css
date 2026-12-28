@@ -1,0 +1,29 @@
+
+/* ---- the menu of a message: one row of icons above it, the reactions beside them ---- */
+[data-gxmm] { position: fixed !important; left: auto !important; bottom: auto !important; margin: 0 !important; width: auto !important; height: auto !important; max-width: none !important; max-height: none !important; transform: none !important; z-index: 500 !important; direction: ltr; }
+[data-gxmm="menu"] { right: var(--gxmm-r) !important; top: var(--gxmm-t) !important; }
+[data-gxmm="tray"] { right: var(--gxmm-tray-r) !important; top: var(--gxmm-tray-t) !important; animation: gxmm-in .24s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+[data-gxmm="tray"] [role="menu"] { height: 44px; box-sizing: border-box; align-items: center; }
+[data-gxmm="menu"] > *, [data-gxmm="menu"] [data-menu-content] { width: auto !important; height: auto !important; max-height: none !important; padding: 0 !important; margin: 0 !important; }
+[data-gxmm="menu"] [role="menu"] > div { flex-direction: row !important; min-width: 0 !important; max-width: none !important; width: max-content !important; height: 44px !important; box-sizing: border-box; padding: 3px 5px !important; border-radius: 22px !important; align-items: center; }
+[data-gxmm="menu"] [role="menu"] > div > div { flex-direction: row !important; max-height: none !important; overflow: visible !important; }
+[data-gxmm="menu"] [role="menu"] > div > div > div:first-child { flex-direction: row !important; align-items: center; }
+[data-gxmm="menu"] [data-thumb] { display: none !important; }
+[data-gxmm="menu"] [data-gxno] { display: none !important; }
+/* the line WhatsApp puts between two groups */
+[data-gxmm="menu"] [role="separator"], [data-gxmm="menu"] hr { width: 1px !important; height: 22px !important; margin: 0 4px !important; flex: none; }
+[data-gxmm="menu"] [role="menuitem"] { flex: none; width: auto !important; height: 36px; min-width: 38px; margin: 0 !important; padding: 0 !important; border-radius: 18px !important; overflow: hidden; animation: gxmm-in .26s cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: calc(var(--gxi, 0) * 16ms); transition: background .15s, color .15s; }
+/* icons only: no names, nothing moves under the mouse */
+[data-gxmm="menu"] [role="menuitem"] > div { flex-direction: row-reverse !important; align-items: center !important; height: 36px !important; min-height: 0 !important; padding: 0 !important; }
+[data-gxmm="menu"] [role="menuitem"] > div > div:first-child { width: 38px !important; min-width: 38px; padding: 0 !important; margin: 0 !important; justify-content: center !important; }
+[data-gxmm="menu"] [role="menuitem"] > div > div:last-child { display: none !important; }
+[data-gxmm="menu"] [role="menuitem"]:hover, [data-gxmm="menu"] [role="menuitem"]:focus-visible { background: var(--gx-accent) !important; color: var(--gx-on-accent) !important; }
+[data-gxmm="menu"] [role="menuitem"]:hover *, [data-gxmm="menu"] [role="menuitem"]:focus-visible * { color: var(--gx-on-accent) !important; }
+/* a small window */
+.gxmm-tight [data-gxmm="menu"] [role="menuitem"] { min-width: var(--gxmm-cell, 34px); overflow: visible; position: static !important; }
+.gxmm-tight [data-gxmm="menu"] [role="menuitem"] > div > div:first-child { width: var(--gxmm-cell, 34px) !important; min-width: var(--gxmm-cell, 34px); }
+.gxmm-tight [data-gxmm="menu"] [role="separator"], .gxmm-tight [data-gxmm="menu"] hr { margin: 0 1px !important; }
+@keyframes gxmm-in { from { opacity: 0; transform: translateY(10px) scale(.8); } }
+/* the messages make room, and come back */
+#main [data-gxmoved] { transition: translate .26s cubic-bezier(.2, .8, .2, 1); } #main [data-gxmoved="on"] { translate: 0 var(--gxmm-by); }
+@media (prefers-reduced-motion: reduce) { [data-gxmm], [data-gxmm] [role="menuitem"] { animation: none !important; } #main [data-gxmoved] { transition: none; } }

@@ -1,0 +1,4 @@
+_test/
+release/
+app/Fisherman.exe
+*.log

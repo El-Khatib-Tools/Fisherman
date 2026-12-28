@@ -1,0 +1,92 @@
+
+/* ---- the people side: stacked panels ---- */
+:root { --gx-gw: 296px; }
+#gx-groups, #gx-gmenu { display: none; }
+html.gx-groups #gx-groups { position: absolute; top: var(--gx-top); left: 0; bottom: 0; width: var(--gx-gw); padding: 14px 0 14px 14px; display: flex; flex-direction: column; gap: 10px; pointer-events: auto; color: var(--t-fg); }
+html.gx-locked #gx-groups { visibility: hidden; }
+/* groups | people */
+.gx-kinds { flex: none; position: sticky; top: 0; z-index: 3; display: flex; height: 46px; padding: 4px; box-sizing: border-box; border: 1px solid var(--t-line); border-radius: 23px; background: var(--t-solid); }
+.gx-kinds > i { position: absolute; top: 4px; bottom: 4px; right: 4px; width: calc(50% - 4px); border-radius: 19px; background: var(--gx-accent); }
+.gx-kinds.people > i { right: 50%; }
+#gx-root .gx-kind { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 8px; border: 0; border-radius: 19px; background: none; color: var(--t-fg2); font-size: 16px; font-weight: 500; cursor: pointer; transition: color .15s; }
+#gx-root .gx-kind:hover { color: var(--t-fg); } #gx-root .gx-kind[aria-selected="true"] { color: var(--gx-on-accent); cursor: default; }
+.gx-kind svg { width: 20px; height: 20px; flex: none; } .gx-kind[aria-selected="true"] .gx-gn { background: var(--gx-on-accent); color: var(--gx-accent); }
+.gx-g { flex: none; display: flex; flex-direction: column; min-height: 0; overflow: hidden; border: 1px solid var(--t-line); border-radius: 20px; background: var(--t-glass2); transition: background .15s, border-color .15s; }
+.gx-g:not(.on):hover { background: rgba(var(--gx-accent-rgb), .1); }
+.gx-g.on { flex: 1 1 0; border-color: rgba(var(--gx-accent-rgb), .6); background: linear-gradient(135deg, rgba(var(--gx-accent-rgb), .25), rgba(var(--gx-accent-rgb), .11)); }
+#gx-root .gx-ghead { flex: none; display: flex; align-items: center; gap: 11px; width: 100%; height: 64px; padding: 0 16px; border: 0; background: none; color: inherit; cursor: pointer; font-size: 18px; font-weight: 500; text-align: start; }
+#gx-root .gx-ghead { cursor: grab; touch-action: none; user-select: none; }
+/* a section he holds, and the others making room for it */
+.gx-sorting .gx-g { transition: transform .2s cubic-bezier(.22,.9,.24,1); } #gx-groups.gx-sorting, #gx-groups.gx-sorting * { cursor: grabbing !important; }
+.gx-sorting .gx-g.gx-held { position: relative; z-index: 5; transition: none; border-color: var(--gx-accent); box-shadow: 0 14px 34px rgba(0,0,0,.42); background-color: var(--t-solid); } .gx-sorting .gx-g.gx-held.gx-drop { transition: transform .18s cubic-bezier(.22,.9,.24,1); }
+/* many sections: the open one keeps a useful height and the column scrolls */
+html.gx-groups #gx-groups { overflow: hidden auto; scrollbar-width: none; } .gx-g.on { min-height: min(300px, 50vh); position: relative; }
+.gx-g:has(> .gx-gedit) > .gx-ghead { padding-left: 48px !important; }
+#gx-root .gx-gedit { position: absolute; top: 8px; left: 8px; width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: none; color: inherit; opacity: 0; cursor: pointer; transition: opacity .15s, background .15s; }
+.gx-g:hover .gx-gedit, .gx-gedit:focus-visible { opacity: .8 !important; } #gx-root .gx-gedit:hover { opacity: 1 !important; background: rgba(127,127,127,.22); } .gx-gedit svg { width: 17px; height: 17px; }
+/* a new section */
+#gx-secbox { display: none; } #gx-secbox.on { position: absolute; z-index: 6; display: flex; flex-direction: column; gap: 10px; width: 312px; padding: 16px; box-sizing: border-box; background: var(--t-solid); color: var(--t-fg); transform-origin: top; }
+#gx-secbox > b { font-size: 17px; font-weight: 700; } #gx-secbox > small { color: var(--t-fg2); font-size: 13px; margin-top: 2px; } #gx-root #gx-secbox .gx-input { height: 42px; font-size: 16px; box-sizing: border-box; }
+.gx-seckinds { display: flex; gap: 6px; } .gx-secicons { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+#gx-root .gx-seckinds button, #gx-root .gx-secicons button { display: flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0; border: 1px solid var(--t-line); border-radius: 12px; background: none; color: inherit; font-size: 14.5px; cursor: pointer; } .gx-seckinds button { flex: 1; }
+#gx-root .gx-secicons button { height: 32px; border-radius: 10px; } .gx-seckinds svg, .gx-secicons svg { width: 18px; height: 18px; }
+#gx-root .gx-seckinds button:hover, #gx-root .gx-secicons button:hover { border-color: var(--gx-accent); }
+#gx-root .gx-seckinds button[aria-pressed="true"], #gx-root .gx-secicons button[aria-pressed="true"] { background: var(--gx-accent); border-color: transparent; color: var(--gx-on-accent); }
+.gx-secmsg { margin: 0; font-size: 13px; line-height: 1.5; color: var(--gx-accent); } .gx-secmsg:empty { display: none; }
+.gx-secend { display: flex; justify-content: space-between; gap: 8px; margin-top: 2px; } .gx-secend .primary { margin-right: auto; } #gx-root .gx-secdel { color: #ff8f86; } html.gx-light #gx-root .gx-secdel { color: #b3261e; }
+html.gx-mini .gx-newsec, html.gx-pop .gx-newsec { display: none !important; } @media (max-width: 1100px) { #gx-root .gx-newsec { font-size: 0; gap: 0; } }
+.gx-ghead > span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gx-ghead > svg.gx-i { width: 25px; height: 25px; color: var(--gx-accent); flex: none; }
+.gx-gfaces { display: flex; direction: ltr; } .gx-gfaces .gx-face { margin-left: -9px; box-shadow: 0 0 0 2px rgb(var(--gx-tint-rgb)); } .gx-gfaces .gx-face:first-child { margin-left: 0; }
+.gx-gn { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--gx-accent); color: var(--gx-on-accent); font-size: 13px; line-height: 22px; text-align: center; font-weight: 700; flex: none; box-sizing: border-box; }
+.gx-face { flex: none; display: grid; place-items: center; border-radius: 50%; color: #fff; font-style: normal; font-weight: 500; line-height: 1; overflow: hidden; }
+html.gx-squircle .gx-face { border-radius: 30%; }
+.gx-gbody { flex: 1; min-height: 0; overflow: hidden auto; padding: 2px 8px 12px; scrollbar-width: thin; scrollbar-color: rgba(127,127,127,.4) transparent; }
+.gx-ggrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 2px; }
+#gx-root .gx-p { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; padding: 19px 2px 6px; border: 1px solid transparent; border-radius: 16px; background: none; color: inherit; font-size: 13.5px; cursor: pointer; box-sizing: border-box; }
+#gx-root .gx-p:hover { background: rgba(127,127,127,.14); }
+#gx-root .gx-p.sel { background: rgba(0,0,0,.24); border-color: var(--gx-accent); } html.gx-light #gx-root .gx-p.sel { background: rgba(255,255,255,.65); }
+.gx-p > span { max-width: 100%; padding: 0 3px; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.45; }
+.gx-pf { position: relative; } .gx-pf .gx-gn { position: absolute; bottom: -4px; left: -6px; }
+.gx-p.busy .gx-face { animation: gxBusy .7s ease-in-out infinite alternate; } @keyframes gxBusy { to { opacity: .45; } }
+.gx-face.add { width: 54px; height: 54px; border: 1.5px dashed var(--t-fg3); background: none; color: var(--t-fg2); box-sizing: border-box; } .gx-face.add svg { width: 22px; height: 22px; }
+.gx-padd > span { color: var(--t-fg2); }
+/* the dots and the bell sit in the two upper corners of the tile, off the picture */
+#gx-root .gx-pmore { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--t-solid); color: var(--t-fg2); opacity: 0; cursor: pointer; }
+.gx-p:hover .gx-pmore, .gx-p:focus-visible .gx-pmore { opacity: 1 !important; } .gx-pmore svg { width: 15px; height: 15px; }
+/* silence one chat: a small bell on the top right corner of its picture; the unread number sits on the left one */
+#gx-root .gx-pbell { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; box-sizing: border-box; padding: 0; border: 1px solid var(--t-line); border-radius: 50%; display: grid; place-items: center; background: var(--t-solid); color: var(--t-fg2); cursor: pointer; transition: background .15s, color .15s, transform .15s; }
+#gx-root .gx-pbell:hover { color: var(--t-fg); border-color: var(--gx-accent); transform: scale(1.14); } #gx-root .gx-pbell.on { background: var(--gx-accent); border-color: transparent; color: var(--gx-on-accent); } .gx-pbell svg { width: 13px; height: 13px; }
+.gx-gempty { margin: 2px 10px 12px; color: var(--t-fg2); font-size: 14px; line-height: 1.6; }
+html.gx-privacy .gx-p > span, html.gx-privacy .gx-g .gx-face:not(.add) { filter: blur(6px); } html.gx-privacy .gx-p:hover > span, html.gx-privacy .gx-p:hover .gx-face { filter: none; }
+html.gx-groups #gx-gmenu.on { position: absolute; display: flex; flex-direction: column; min-width: 200px; max-width: 280px; padding: 6px; pointer-events: auto; background: var(--t-solid); z-index: 4; }
+#gx-gmenu > b { padding: 6px 10px 8px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#gx-root #gx-gmenu button { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 0; border-radius: 10px; background: none; color: inherit; font-size: 14px; text-align: start; cursor: pointer; }
+#gx-root #gx-gmenu button:hover { background: rgba(var(--gx-accent-rgb), .16); } #gx-gmenu svg { width: 18px; height: 18px; color: var(--gx-accent); flex: none; }
+.gx-gbody.pick { overflow: hidden; } .gx-gpick { height: 100%; display: flex; flex-direction: column; gap: 8px; padding: 3px 4px 0; box-sizing: border-box; }
+.gx-gplist { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: rgba(127,127,127,.4) transparent; }
+.gx-gptop { flex: none; display: flex; gap: 8px; } #gx-root .gx-gfind { flex: 1; min-width: 0; background: var(--t-solid); } .gx-gptop .gx-act { flex: none; }
+#gx-root .gx-gpr { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 0; border-radius: 12px; background: none; color: inherit; font-size: 14.5px; cursor: pointer; }
+#gx-root .gx-gpr:hover { background: rgba(127,127,127,.14); } #gx-root .gx-gpr.on { background: rgba(var(--gx-accent-rgb), .2); }
+.gx-gpr > span { flex: 1; min-width: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gx-gpr small { color: var(--t-fg2); } .gx-gpr svg { width: 18px; height: 18px; color: var(--gx-accent); }
+
+/* WhatsApp itself beside the panels: its rail is gone, its list waits off screen at its normal size */
+html.gx-groups #app { left: var(--gx-gw) !important; min-width: 0 !important; }
+html.gx-groups .gx-clear { min-width: 0 !important; }
+html.gx-groups .gx-rail { display: none !important; }
+html.gx-groups .gx-sidecol { position: fixed !important; left: -3000px !important; top: 0 !important; width: 420px !important; height: 100% !important; }
+html.gx-groups .gx-maincol { flex: 1 1 auto !important; max-width: none !important; min-width: 0 !important; }
+html.gx-opening #main { opacity: .25; pointer-events: none; }
+/* a calm bar: the rest of the tools are in the search box and in Settings */
+#gx-bar .gx-more { display: none; }
+#gx-palette, #gx-drawer, .gx-toast { background: var(--t-solid) !important; } /* faces must not shine through */
+@media (max-width: 900px) { :root { --gx-gw: 244px; } }
+/* the warm room behind everything, over the glass */
+html.gx-groups:not(.gx-light):not(.gx-wall) body { background: radial-gradient(900px 600px at 12% 0, rgba(var(--gx-accent-rgb), .3), transparent 70%), radial-gradient(900px 700px at 100% 100%, rgba(120, 66, 100, .38), transparent 70%), rgba(var(--gx-tint-rgb), max(.72, var(--gx-alpha))) !important; }
+html.gx-groups.gx-light:not(.gx-wall) body { background: radial-gradient(900px 600px at 12% 0, rgba(var(--gx-accent-rgb), .2), transparent 70%), rgba(var(--gx-tint-rgb), max(.8, var(--gx-alpha))) !important; }
+html.gx-groups.gx-glass:not(.gx-wall) #main { background: transparent !important; }
+
+/* WhatsApp keeps empty layers over everything for its drawers; on a see-through look their edges showed as stray grey lines */
+[data-testid="drawer-left"], [data-testid="drawer-middle"], [data-testid="drawer-right"], [data-testid="drawer-fullscreen"] { border-color: transparent !important; }
+/* and an open drawer (Archived, New chat, Settings) must cover the list under it */
+html.gx-glass [data-testid="drawer-left"] > div > span > div, html.gx-glass [data-testid="drawer-middle"] > div > span > div, html.gx-glass [data-testid="drawer-fullscreen"] > div > span > div { background: color-mix(in srgb, rgb(var(--gx-tint-rgb)) 95%, #fff) !important; }

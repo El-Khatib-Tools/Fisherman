@@ -1,0 +1,14 @@
+
+/* ---- voice messages: colour = the wave, text-decoration-color = the part that was listened to ---- */
+#main [data-testid="ptt-message-waveform"] { color: rgba(255, 255, 255, .45); text-decoration-color: color-mix(in srgb, var(--gx-accent) 82%, #ffffff); }
+html.gx-light #main [data-testid="ptt-message-waveform"] { color: rgba(0, 0, 0, .36); text-decoration-color: color-mix(in srgb, var(--gx-accent) 80%, #000000); }
+html.gx-ink-me #main [data-gx="me"] [data-testid="ptt-message-waveform"], html.gx-ink-you #main [data-gx="you"] [data-testid="ptt-message-waveform"] { color: rgba(27, 23, 18, .4); text-decoration-color: #8a2f00; }
+html.gx-pale-me #main [data-gx="me"] [data-testid="ptt-message-waveform"], html.gx-pale-you #main [data-gx="you"] [data-testid="ptt-message-waveform"] { color: rgba(255, 255, 255, .5); text-decoration-color: #ffcf8f; }
+/* the small microphone on the picture: never blue, the mark on the corner says it now */
+#main [data-testid="ptt_audio_body"] > div + div svg, #main [data-testid="ptt_audio_body"] > div + div svg path { color: var(--WDS-content-deemphasized) !important; fill: currentColor !important; }
+/* listened to: a small mark on the corner, on the side of the picture */
+#main [data-testid="ptt_audio_body"] { position: relative; }
+#main [data-gxheard] [data-testid="ptt_audio_body"]::after { content: ""; position: absolute; top: -15px; width: 22px; height: 22px; border-radius: 50%; pointer-events: none; z-index: 2; box-shadow: 0 0 0 3px rgb(var(--gx-tint-rgb));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1712' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 15v-2a8 8 0 0 1 16 0v2'/%3E%3Crect x='3' y='14' width='4.5' height='6.5' rx='1.8' fill='%231b1712'/%3E%3Crect x='16.5' y='14' width='4.5' height='6.5' rx='1.8' fill='%231b1712'/%3E%3C/svg%3E") center / 14px no-repeat var(--gx-accent); }
+#main [data-gx="me"][data-gxheard] [data-testid="ptt_audio_body"]::after { left: -18px; }
+#main [data-gx="you"][data-gxheard] [data-testid="ptt_audio_body"]::after { right: -18px; }
