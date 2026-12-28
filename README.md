@@ -50,10 +50,14 @@ Seen on the same PC, with a real account:
 
 | | Processor |
 |---|---|
-| WhatsApp's own Windows app | **31.5%** |
-| Fisherman | **0.1% to 0.3%** |
+| WhatsApp's own Windows app | **31.5% to 34.5%** |
+| Fisherman | **0.1% to 0.5%** |
 
-Fisherman's memory: 535 MB, all of its processes together. That is mostly the WhatsApp page itself.
+![Task Manager: WhatsApp 34.5% processor and 1,341.5 MB, WhatsApp Light 0.5% and 128.8 MB](docs/task-manager.png)
+
+One moment in Task Manager. *WhatsApp Light* is the author's own copy of this program, from before it was named Fisherman.
+
+Memory goes up and down: 128.8 MB in this picture, and 535 MB when we measured all of its processes together. Most of it is the WhatsApp page itself.
 
 These numbers are from one PC. Yours can be different, and Task Manager will show you.
 
