@@ -2,7 +2,7 @@
 <h1 align="center">Fisherman</h1>
 <p align="center">A light Windows window for the WhatsApp Web page, made for people who send videos all day.<br><a href="README.ar.md">اقرأها بالعربي</a></p>
 
-![The fisherman pulls out a golden fish, then the chats open](docs/loading.gif)
+![The fisherman sits with his rod in the water, waiting](docs/fisherman.gif)
 
 ## Read this first
 
