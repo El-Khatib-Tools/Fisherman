@@ -15,6 +15,8 @@ WhatsApp's terms do not allow unofficial apps, and it may restrict or ban an acc
 You can check all of this yourself in the code.
 
 - **It is the real page.** You sign in on `web.whatsapp.com` itself. Fisherman does not copy WhatsApp's connection or build its own.
+- **It is not a modified WhatsApp app.** Programs like GB WhatsApp replace the app on your phone. Fisherman does not touch your phone. It is a window on your PC, linked the same way as WhatsApp Web, and you can unlink it from your phone at any time.
+- **The encryption is WhatsApp's own.** WhatsApp's page locks and unlocks your messages, as it does in a browser. Fisherman does not change that.
 - **It does not hide.** It does not change the browser's identity or pretend to be something else.
 - **No automatic messages.** No bot, no bulk sending, no timed messages. Everything that is sent starts with something you did: a press, a paste or a drop.
 - **No server of ours.** Our code contacts WhatsApp only: its page, and its picture server for profile pictures.
@@ -23,6 +25,7 @@ You can check all of this yourself in the code.
 - **The look is only on your screen.** Colours, fonts and shapes are drawn on your PC. The people you talk to do not see them, and your messages reach them as normal WhatsApp messages.
 - **Reactions use WhatsApp's own buttons**, and *Sign out* opens WhatsApp's own question. You press the last button.
 - **Our errors stay on your PC.** We forced 54 errors in a test copy. All of them were caught and written to a local log, and none reached the page.
+- **The code is open, and the idea is not new.** Anyone can read every line. Other open programs also show WhatsApp Web in their own window, such as [ZapZap](https://github.com/rafatosta/zapzap) for Linux, since 2022, with over a million installs. Each one works in its own way, and WhatsApp does not approve any of them that we know of.
 
 ## What it does
 
