@@ -43,10 +43,16 @@ These are things you can check yourself in the code. They lower the risk. They d
 
 ## How light is it?
 
-Measured on one laptop with a real account, sitting in the background for 40 seconds:
+Seen on the same PC, with a real account:
 
-- **Processor: 0.26%** of the whole PC
-- **Memory: 535 MB**, all of its processes together. That is mostly the WhatsApp page itself.
+| | Processor |
+|---|---|
+| WhatsApp's own Windows app | **31.5%** |
+| Fisherman | **0.1% to 0.3%** |
+
+Fisherman's memory: 535 MB, all of its processes together. That is mostly the WhatsApp page itself.
+
+These numbers are from one PC. Yours can be different, and Task Manager will show you.
 
 ## Install
 
