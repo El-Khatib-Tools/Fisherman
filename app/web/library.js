@@ -14,9 +14,14 @@ const libStamp = t => { const d = new Date(t * 1000), z = x => String(x).padStar
 const libPic64 = s => typeof s === 'string' && s.length > 100 ? (s.startsWith('data:') ? s : 'data:image/jpeg;base64,' + s) : '';
 const libHost = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 
-async function libRead(chat) {
-  const r = await wa('WAWebDBMessageFindLocal').msgFindMedia({ chat: chat.id, count: 3000, direction: 'before' }), seen = new Set(), out = { media: [], docs: [], links: [] }, urls = new Set();
-  const all = (r.messages || []).filter(m => { const k = String(m.id); if (seen.has(k) || m.isViewOnce) return false; seen.add(k); return true; }).sort((a, b) => b.t - a.t);
+// A long chat is read in parts, the newest first: asked for all at once, nothing shows before thousands of messages are read.
+// WhatsApp looks for media, links and files one by one, up to `count` of each. The next part starts at the newest place where one of them stopped, so nothing is skipped.
+async function libRead(chat, had) { // had: what the part before gave
+  const n = had ? 400 : 60, q = { chat: chat.id, count: n, direction: 'before' }; if (had) q.anchor = had.next;
+  const r = await wa('WAWebDBMessageFindLocal').msgFindMedia(q), got = r.messages || [], ends = [], { seen, urls } = had || { seen: new Set(), urls: new Set() }, out = had || { media: [], docs: [], links: [], seen, urls, read: 0 };
+  let at = 0; for (const c of [r.mediaCount, r.linkCount, r.docCount, got.length - r.mediaCount - r.linkCount - r.docCount]) { if (c >= n) ends.push(got[at + c - 1]); at += c || 0; }
+  const next = ends.length ? ends.reduce((a, b) => b.t > a.t ? b : a).id : null, before = seen.size;
+  const all = got.filter(m => { const k = String(m.id); if (seen.has(k) || m.isViewOnce) return false; seen.add(k); return true; }).sort((a, b) => b.t - a.t);
   for (const m of all) {
     const id = String(m.id), base = { id, m, t: m.t, size: m.size || 0, note: m.caption || '' };
     if (m.type === 'image' || m.type === 'video') out.media.push({ ...base, kind: m.type, thumb: libPic64(m.body), name: `WhatsApp ${m.type === 'image' ? 'Image' : 'Video'} ${libStamp(m.t)}.${m.type === 'image' ? ((m.mimetype || '').split('/')[1] || 'jpeg').split(';')[0] : 'mp4'}`, secs: +m.duration || 0 });
@@ -29,6 +34,8 @@ async function libRead(chat) {
       out.links.push({ id: id + '|' + u, m, t: m.t, kind: 'link', url: u, host: h0, title: mine && m.title || '', text: mine && m.description || '', thumb: mine ? libPic64(m.thumbnail) : '', big: mine && !!m.thumbnailDirectPath });
     }
   }
+  for (const k of ['media', 'docs', 'links']) out[k].sort((a, b) => b.t - a.t);
+  out.read += n; out.next = next && seen.size > before && out.read < 3000 ? next : null; // null: that was all of it
   return out;
 }
 
@@ -74,8 +81,11 @@ async function openLib() {
   if (lib) return closeLib(); if (locked) return; const chat = waChat(), title = chatTitle(); if (!title) return;
   const L = lib = { chat, title, q: '', data: null, urls: new Map(), made: [], stop: new AbortController(), eye: null, view: null };
   ui.lib.classList.add('on'); libPlace(); drawLib(); play(ui.lib, [{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' });
-  try { if (!chat) throw new Error('no chat'); const d = await libRead(chat); if (lib !== L) return; L.data = d; } catch (e) { logErr('libRead', e); if (lib !== L) return; L.data = { media: [], docs: [], links: [], bad: true }; }
+  const slow = setTimeout(() => { if (lib === L && !L.data) $$('.gx-lnote', ui.lib).forEach(p => { p.textContent = tr2('واتساب لسه بيدوّر في الشات ده…', 'WhatsApp is still searching this chat…'); }); }, 5000), t0 = performance.now();
+  try { if (!chat) throw new Error('no chat'); const d = await libRead(chat); if (performance.now() - t0 > 5000) logErr('library', new Error('slow first part: ' + Math.round(performance.now() - t0) + ' ms')); if (lib !== L) return; L.data = d; } catch (e) { logErr('libRead', e); if (lib !== L) return; L.data = { media: [], docs: [], links: [], bad: true }; } finally { clearTimeout(slow); }
   drawLib(); riseIn($$('.gx-lcol', ui.lib));
+  try { while (L.data.next) { await sleep(60); if (lib !== L) return; await libRead(chat, L.data); if (lib !== L) return; libFill(); } } // the older ones, while he already looks
+  catch (e) { logErr('libRead', e); if (lib === L) { L.data.next = null; libFill(); } }
 }
 const libHit = it => { const q = lib.q.trim().toLowerCase(); return !q || [it.kind === 'link' ? it.url : it.kind === 'document' || it.kind === 'audio' ? it.name : '', it.title, it.text, it.note, libDay(it.t)].some(x => x && String(x).toLowerCase().includes(q)); };
 const libAct = (ic, label, run, cls) => h('button', { class: 'gx-lact ' + (cls || ''), title: label, 'aria-label': label, onclick: e => { e.stopPropagation(); run(e.currentTarget); } }, icon(ic));
@@ -92,15 +102,17 @@ function drawLib() {
   ui.lib.dataset.tab = libTab; if (d) libFill();
 }
 function libFill() {
-  const L = lib, d = L.data; if (!d) return; if (L.eye) L.eye.disconnect();
-  L.eye = new IntersectionObserver(l => { for (const x of l) if (x.isIntersecting) { L.eye.unobserve(x.target); x.target.gxSee(); } }, { root: ui.lib, rootMargin: '200px' });
+  const L = lib, d = L.data; if (!d) return;
+  if (!L.eye) L.eye = new IntersectionObserver(l => { for (const x of l) if (x.isIntersecting) { L.eye.unobserve(x.target); x.target.gxSee(); } }, { root: ui.lib, rootMargin: '200px' });
   const none = { media: tr2('مفيش صور ولا فيديوهات.', 'No pictures or videos.'), docs: tr2('مفيش ملفات.', 'No files.'), links: tr2('مفيش لينكات.', 'No links.') };
   for (const [k, make] of [['media', libTile], ['docs', libDoc], ['links', libLink]]) {
-    const col = $(`[data-col="${k}"]`, ui.lib), list = k === 'media' && L.q.trim() ? d.media.filter(libHit) : d[k].filter(libHit), body = $('.gx-lbody', col); $('h3 em', col).textContent = String(list.length);
+    const col = $(`[data-col="${k}"]`, ui.lib), list = k === 'media' && L.q.trim() ? d.media.filter(libHit) : d[k].filter(libHit), body = $('.gx-lbody', col); $('h3 em', col).textContent = list.length + (d.next ? '+' : ''); // + : older ones are still coming
+    const sig = [L.q, !!d.next && !list.length, list.length > (L['more' + k] || 120), ...list.slice(0, L['more' + k] || 120).map(x => x.id)].join('\n'); if (body.gxSig === sig) continue; body.gxSig = sig; // nothing he sees has changed: left as it is
+    $$('.gx-lpic', body).forEach(x => L.eye.unobserve(x));
     const kids = []; let day = '', box = null; // grouped by day, newest first
     for (const it of list.slice(0, L['more' + k] || 120)) { const n = libDay(it.t); if (n !== day) { day = n; box = h('div', { class: 'gx-lgroup' }); kids.push(h('h4', null, n), box); } box.append(make(it)); }
     if (list.length > (L['more' + k] || 120)) kids.push(h('button', { class: 'gx-act', onclick: () => { L['more' + k] = (L['more' + k] || 120) + 240; libFill(); } }, tr2('هات كمان', 'More')));
-    if (!list.length) kids.push(h('p', { class: 'gx-lnote' }, d.bad ? tr2('ماعرفتش أجيب حاجات الشات ده.', 'Could not read this chat.') : L.q ? tr2('مفيش حاجة بالكلمة دي.', 'Nothing matches.') : none[k]));
+    if (!list.length) kids.push(h('p', { class: 'gx-lnote' }, d.next ? tr2('بجيبهم…', 'Loading…') : d.bad ? tr2('ماعرفتش أجيب حاجات الشات ده.', 'Could not read this chat.') : L.q ? tr2('مفيش حاجة بالكلمة دي.', 'Nothing matches.') : none[k]));
     const top = body.scrollTop; setKids(body, kids); body.scrollTop = top;
   }
 }
@@ -151,7 +163,7 @@ function libTipOff() { clearTimeout(libTipT); ui.libTip.classList.remove('on'); 
 function libView(it) {
   const L = lib, V = $('.gx-lview', ui.lib), list = [...L.data.media, ...L.data.docs.filter(x => LIB_PIC.test(x.ext) || LIB_VID.test(x.ext) || x.kind === 'audio')], from = L.data.media.includes(it) ? L.data.media : list.filter(x => !L.data.media.includes(x)), at = from.indexOf(it); L.view = it;
   const stage = h('div', { class: 'gx-lstage', onclick: e => { if (e.target === e.currentTarget) libViewOff(); } }, h('p', { class: 'gx-lnote' }, tr2('بجيبه من واتساب…', 'Getting it…') + (it.size > 2e7 ? ' ' + libSize(it.size) : '')));
-  const step = d => { const n = from[at + d]; if (n) libView(n); }; L.step = step;
+  const step = d => { const n = from[from.indexOf(it) + d]; if (n) libView(n); }; L.step = step;
   setKids(V, h('div', { class: 'gx-lvbar' }, h('b', { dir: 'auto' }, it.kind === 'document' ? it.name : libDay(it.t)), h('small', { dir: 'ltr' }, libSize(it.size)), h('span', { style: { flex: '1' } }), libActs(it), libAct('x', tr2('ارجع للمكتبة', 'Back to the library'), libViewOff, 'close')), stage,
     at > 0 ? libAct('back', tr2('الأحدث', 'Newer'), () => step(-1), 'side newer') : null, at < from.length - 1 ? libAct('back', tr2('الأقدم', 'Older'), () => step(1), 'side older') : null);
   V.classList.add('on');
