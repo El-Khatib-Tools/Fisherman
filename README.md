@@ -10,6 +10,20 @@
 - **WhatsApp says unofficial apps are against its terms**, and that it may restrict or ban an account that uses them ([its own page](https://faq.whatsapp.com/1217634902127718)). Fisherman opens the real `web.whatsapp.com` page, but it also changes how that page looks and works. We can not promise that WhatsApp is fine with it. Using it is your decision.
 - If your account is too important to risk, use the official app.
 
+## What we checked
+
+These are things you can check yourself in the code. They lower the risk. They do not remove it.
+
+- **It is the real page.** You sign in on `web.whatsapp.com` itself. Fisherman does not copy WhatsApp's connection or build its own.
+- **It does not hide.** It does not change the browser's identity or pretend to be something else.
+- **No automatic messages.** No bot, no bulk sending, no timed messages. Everything that is sent starts with something you did: a press, a paste or a drop.
+- **No server of ours.** Our code contacts WhatsApp only: its page, and its picture server for profile pictures.
+- **Nothing is loaded from outside.** Everything we add to the page comes from the program's own folder, which you can open and read (unless you add an extra of your own).
+- **Reactions use WhatsApp's own buttons**, and *Sign out* opens WhatsApp's own question. You press the last button.
+- **Our errors stay on your PC.** We forced 54 errors in a test copy. All of them were caught and written to a local log, and none reached the page.
+
+**What nobody here can promise:** Fisherman still changes how the page looks and uses some of the page's own functions. How WhatsApp's servers judge that is not public, and it can change any day.
+
 ## What it does
 
 | | |
